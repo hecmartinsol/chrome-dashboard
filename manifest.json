@@ -1,0 +1,59 @@
+{
+  "manifest_version": 3,
+  "name": "Dashboard",
+  "version": "2.0.0",
+  "description": "Nueva pestaña con clima, agenda del día, correo y tareas de tus cuentas de Google.",
+  "permissions": [
+    "storage",
+    "identity",
+    "tabs",
+    "alarms",
+    "geolocation",
+    "favicon",
+    "notifications",
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "https://www.googleapis.com/",
+    "https://gmail.googleapis.com/",
+    "https://tasks.googleapis.com/",
+    "https://oauth2.googleapis.com/",
+    "https://api.open-meteo.com/",
+    "https://geocoding-api.open-meteo.com/",
+    "https://api.bigdatacloud.net/",
+    "https://*.atlassian.net/*",
+    "https://api.github.com/*",
+    "https://api.newrelic.com/*",
+    "https://api.eu.newrelic.com/*",
+    "https://sentry.io/*",
+    "https://www.youtube.com/*",
+    "https://www.youtube-nocookie.com/*",
+    "https://*/*",
+    "http://*/*"
+  ],
+  "oauth2": {
+    "client_id": "YOUR_CLIENT_ID.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/gmail.modify",
+      "https://www.googleapis.com/auth/calendar.readonly",
+      "https://www.googleapis.com/auth/calendar.events",
+      "https://www.googleapis.com/auth/tasks"
+    ]
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "action": {
+    "default_title": "Dashboard",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "options_page": "options.html"
+}

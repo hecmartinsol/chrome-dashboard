@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Configuración · Dashboard</title>
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="page">
+    <a href="newtab.html" class="back">← Volver al dashboard</a>
+    <h1>Configuración</h1>
+    <p class="lead">Cuentas conectadas y credenciales OAuth.</p>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Cuentas</h2>
+        <button class="btn btn-primary" id="btnAdd">Añadir cuenta</button>
+      </div>
+      <div class="list" id="accounts"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Cuentas adicionales (OAuth web)</h2></div>
+      <p class="hint">
+        La cuenta del perfil de Chrome usa el client <b>Aplicación de Chrome</b> de <code>manifest.json</code>.
+        Para el resto se usa un client <b>Aplicación web</b>, que debe tener este URI de redirección autorizado:
+      </p>
+      <div class="copy-row">
+        <code id="redirect"></code>
+        <button class="btn" id="btnCopy">Copiar</button>
+      </div>
+
+      <label class="field">
+        <span>Client ID (Aplicación web)</span>
+        <input id="webClientId" type="text" spellcheck="false" placeholder="xxxx.apps.googleusercontent.com" />
+      </label>
+      <div class="actions">
+        <button class="btn" id="btnSave">Guardar</button>
+        <span class="saved" id="saved" hidden>Guardado</span>
+      </div>
+    </section>
+
+    <section class="section" id="general">
+      <div class="section-head"><h2>General</h2></div>
+      <div class="field">
+        <span>Formato de hora</span>
+        <div class="sync-row">
+          <label class="check"><input type="radio" name="timeFormat" value="24" /> 24 h (14:30)</label>
+          <label class="check"><input type="radio" name="timeFormat" value="12" /> 12 h (2:30 pm)</label>
+        </div>
+      </div>
+      <p class="hint">Se aplica a todos los relojes y horas del dashboard (reloj, agenda, correo, avisos…).</p>
+    </section>
+
+    <section class="section" id="sync">
+      <div class="section-head"><h2>Sincronización</h2></div>
+      <p class="hint">
+        Guarda la configuración del dashboard (setups, tarjetas, alarmas, preferencias) en <code>dashboard-config.json</code>
+        dentro de una carpeta, p. ej. una de Dropbox, Google Drive o MEGA, y la importa en tus otros PCs. Se exporta sola 2 s después de cada cambio y se
+        importa al abrir el dashboard si otro PC la cambió (con «Deshacer»). Las cuentas de Google no se copian: en cada PC se conectan una vez.
+      </p>
+      <div class="field">
+        <span>Carpeta</span>
+        <div class="sync-row"><span class="sync-folder" id="syncFolder">Sin elegir</span><button class="btn" id="btnSyncDir">Elegir carpeta…</button><button class="btn" id="btnSyncPerm" hidden>Reconectar</button></div>
+      </div>
+      <label class="field">
+        <span>Nombre de este PC</span>
+        <input id="syncName" type="text" maxlength="40" spellcheck="false" placeholder="PC-trabajo" />
+      </label>
+      <label class="check"><input type="checkbox" id="syncAuto" /> Exportar e importar automáticamente</label>
+      <label class="check"><input type="checkbox" id="syncSecrets" /> Incluir claves de API (Jira, Jenkins, New Relic, Sentry, GitHub, Garmin)</label>
+      <div class="actions">
+        <button class="btn" id="btnSyncExport">Exportar ahora</button>
+        <button class="btn" id="btnSyncImport">Importar ahora</button>
+        <button class="btn btn-ghost" id="btnSyncDownload">Descargar JSON</button>
+        <label class="btn btn-ghost" for="syncFile">Cargar JSON…</label><input type="file" id="syncFile" accept="application/json,.json" hidden />
+        <span class="saved" id="syncStatus" hidden></span>
+      </div>
+    </section>
+
+    <section class="section" id="avisos">
+      <div class="section-head"><h2>Avisos</h2></div>
+      <p class="hint">
+        Cómo te avisa cada tipo: notificación de escritorio de Chrome, aviso dentro del dashboard (modal a pantalla completa,
+        toast discreto abajo a la derecha que se cierra solo en 20 s, o nada) y sonido. Los avisos de New Relic, Sentry y la Agenda
+        además hay que activarlos con la campana de cada tarjeta.
+      </p>
+      <table class="alerts-table">
+        <thead><tr><th>Tipo</th><th>Escritorio</th><th>En el dashboard</th><th>Sonido</th><th></th></tr></thead>
+        <tbody id="alertsBody"></tbody>
+      </table>
+      <div class="actions"><span class="saved" id="alertsStatus" hidden></span></div>
+    </section>
+
+    <section class="section" id="jira">
+      <div class="section-head"><h2>Jira</h2></div>
+      <p class="hint">
+        La tarjeta de Jira usa un <b>API token</b> personal de Atlassian (créalo en
+        <a href="https://id.atlassian.com/manage-profile/security/api-tokens" target="_blank" rel="noopener">id.atlassian.com → Seguridad → API tokens</a>).
+        Se guarda solo en este navegador (<code>chrome.storage.local</code>), no se sincroniza.
+      </p>
+      <label class="field">
+        <span>Sitio</span>
+        <input id="jiraSite" type="text" spellcheck="false" placeholder="tu-empresa.atlassian.net" />
+      </label>
+      <label class="field">
+        <span>Email de Atlassian</span>
+        <input id="jiraEmail" type="email" spellcheck="false" autocomplete="off" placeholder="tu@empresa.com" />
+      </label>
+      <label class="field">
+        <span>API token</span>
+        <input id="jiraToken" type="password" spellcheck="false" autocomplete="off" placeholder="ATATT…" />
+      </label>
+      <label class="field">
+        <span>Proyectos extra (opcional)</span>
+        <input id="jiraExtra" type="text" spellcheck="false" placeholder="OPS, SUPPORT" title="Al buscar solo un número (p. ej. 1234) se prueba también OPS-1234, SUPPORT-1234…" />
+      </label>
+      <div class="actions">
+        <button class="btn" id="btnJiraSave">Guardar y probar</button>
+        <span class="saved" id="jiraStatus" hidden></span>
+      </div>
+    </section>
+
+    <section class="section" id="github">
+      <div class="section-head"><h2>GitHub</h2></div>
+      <p class="hint">
+        La tarjeta de Pull requests usa un <b>token personal</b> de GitHub de la cuenta cuyas PRs quieres ver:
+        un <a href="https://github.com/settings/tokens/new?scopes=repo,read:org&description=Dashboard" target="_blank" rel="noopener">token clásico</a>
+        con scopes <code>repo</code> y <code>read:org</code>. Si la organización usa SSO, autorízalo en
+        <i>Configure SSO</i>. Se guarda solo en este navegador.
+      </p>
+      <label class="field">
+        <span>Token</span>
+        <input id="ghToken" type="password" spellcheck="false" autocomplete="off" placeholder="ghp_…" />
+      </label>
+      <div class="actions">
+        <button class="btn" id="btnGhSave">Guardar y probar</button>
+        <span class="saved" id="ghStatus" hidden></span>
+      </div>
+    </section>
+
+    <section class="section" id="jenkins">
+      <div class="section-head"><h2>Jenkins</h2></div>
+      <p class="hint">
+        La tarjeta de Jenkins usa tu <b>API token</b> de Jenkins (<i>Tu usuario → Security → API Token</i>).
+        Se guarda solo en este navegador. Si cambias la URL a otro servidor, añádelo a <code>host_permissions</code> del manifest.
+      </p>
+      <label class="field">
+        <span>URL</span>
+        <input id="jkUrl" type="text" spellcheck="false" placeholder="https://jenkins.example.com" />
+      </label>
+      <label class="field">
+        <span>Usuario</span>
+        <input id="jkUser" type="text" spellcheck="false" autocomplete="off" placeholder="tu@empresa.com" />
+      </label>
+      <label class="field">
+        <span>API token</span>
+        <input id="jkToken" type="password" spellcheck="false" autocomplete="off" />
+      </label>
+      <div class="actions">
+        <button class="btn" id="btnJkSave">Guardar y probar</button>
+        <span class="saved" id="jkStatus" hidden></span>
+      </div>
+    </section>
+
+    <section class="section" id="newrelic">
+      <div class="section-head"><h2>New Relic</h2></div>
+      <p class="hint">
+        La tarjeta de New Relic usa una <b>User API key</b> (<code>NRAK-…</code>, en <i>API keys</i> de New Relic) y el ID de la cuenta.
+        Se guarda solo en este navegador.
+      </p>
+      <label class="field">
+        <span>User API key</span>
+        <input id="nrKey" type="password" spellcheck="false" autocomplete="off" placeholder="NRAK-…" />
+      </label>
+      <label class="field">
+        <span>ID de cuenta</span>
+        <input id="nrAccount" type="text" inputmode="numeric" spellcheck="false" placeholder="806379" />
+      </label>
+      <label class="field">
+        <span>Región</span>
+        <select id="nrRegion"><option value="us">US (api.newrelic.com)</option><option value="eu">EU (api.eu.newrelic.com)</option></select>
+      </label>
+      <div class="actions">
+        <button class="btn" id="btnNrSave">Guardar y probar</button>
+        <span class="saved" id="nrStatus" hidden></span>
+      </div>
+    </section>
+
+    <section class="section" id="sentry">
+      <div class="section-head"><h2>Sentry</h2></div>
+      <p class="hint">
+        La tarjeta de Sentry usa un <b>auth token</b> (<i>User settings → Personal tokens</i> u <i>Organization tokens</i>)
+        con lectura de organización, proyectos y eventos. Se guarda solo en este navegador.
+      </p>
+      <label class="field">
+        <span>Auth token</span>
+        <input id="seToken" type="password" spellcheck="false" autocomplete="off" placeholder="sntrys_… / sntryu_…" />
+      </label>
+      <label class="field">
+        <span>Organización (slug)</span>
+        <input id="seOrg" type="text" spellcheck="false" placeholder="se rellena al probar" />
+      </label>
+      <div class="actions">
+        <button class="btn" id="btnSeSave">Guardar y probar</button>
+        <span class="saved" id="seStatus" hidden></span>
+      </div>
+    </section>
+
+    <section class="section" id="garmin">
+      <div class="section-head"><h2>Garmin</h2></div>
+      <p class="hint">
+        La tarjeta de Garmin usa una <b>clave de la Personal API</b> (Garmin Connect web → <i>Ajustes → Personal API</i>).
+        La extensión la canjea por un token de 24 h. Se guarda solo en este navegador.
+      </p>
+      <label class="field">
+        <span>Clave Personal API</span>
+        <input id="gmKey" type="password" spellcheck="false" autocomplete="off" placeholder="GCDC…" />
+      </label>
+      <div class="actions">
+        <button class="btn" id="btnGmSave">Guardar y probar</button>
+        <span class="saved" id="gmStatus" hidden></span>
+      </div>
+    </section>
+
+    <section class="section" id="spotify">
+      <div class="section-head"><h2>Spotify</h2></div>
+      <p class="hint">
+        1. Crea una app en <a href="https://developer.spotify.com/dashboard" target="_blank">developer.spotify.com/dashboard</a>
+        (marca <i>Web API</i>). 2. En <i>Redirect URIs</i> añade exactamente la de abajo. 3. Copia aquí su <b>Client ID</b>
+        (no hace falta el secret) y pulsa «Conectar». Los controles de reproducción necesitan Premium.
+      </p>
+      <div class="field">
+        <span>Redirect URI</span>
+        <div class="sync-row"><code id="spRedirect" class="sp-redirect"></code><button class="btn btn-ghost" id="btnSpCopy">Copiar</button></div>
+      </div>
+      <label class="field">
+        <span>Client ID</span>
+        <input id="spClient" type="text" spellcheck="false" autocomplete="off" placeholder="32 caracteres hex" />
+      </label>
+      <div class="actions">
+        <button class="btn" id="btnSpSave">Guardar y conectar</button>
+        <button class="btn btn-ghost" id="btnSpLogout" hidden>Desconectar</button>
+        <span class="saved" id="spStatus" hidden></span>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Scopes solicitados</h2></div>
+      <ul class="scopes">
+        <li><code>gmail.modify</code> Leer, etiquetar, archivar y mover a la papelera</li>
+        <li><code>calendar.readonly</code> Leer la agenda</li>
+        <li><code>tasks</code> Ver, completar, crear, editar y borrar tareas</li>
+      </ul>
+    </section>
+  </div>
+  <script src="auth.js"></script>
+  <script src="jira.js"></script>
+  <script src="github.js"></script>
+  <script src="jenkins.js"></script>
+  <script src="newrelic.js"></script>
+  <script src="sentry.js"></script>
+  <script src="garmin.js"></script>
+  <script src="configsync.js"></script>
+  <script src="clock.js"></script>
+  <script src="spotify.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

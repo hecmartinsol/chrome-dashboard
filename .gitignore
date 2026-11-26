@@ -1,0 +1,20 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Empaquetado de la extensión
+*.crx
+*.pem
+*.zip
+
+# Node (por si se añade tooling)
+node_modules/
+
+# Generado por Chrome al cargar la extensión
+_metadata/
+
+# Valores locales (IDs de OAuth, key del manifest): nunca al repo
+.local/
