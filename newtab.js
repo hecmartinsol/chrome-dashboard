@@ -3012,8 +3012,25 @@ function setTaskTime(id, hm) {
   chrome.storage.local.set({ taskTimes: { ...taskTimes } });
 }
 
+/* Origen de la tarea (creada desde Chat, Gmail o Docs): la API lo da en
+   assignmentInfo.linkToTask (Chat/Docs) o en links[] (Gmail, solo lectura). */
+function taskSource(t) {
+  const ai = t.assignmentInfo || {};
+  const l = (t.links || []).find((x) => x?.link);
+  const url = ai.linkToTask || l?.link;
+  if (!url || !/^https:\/\//i.test(url)) return null;
+  const chat = ai.surfaceType === "SPACE" || /chat\.google\.com/i.test(url);
+  const mail = !chat && (l?.type === "email" || /mail\.google\.com/i.test(url));
+  return {
+    url,
+    iconName: chat ? "message" : mail ? "mail" : "arrow-up-right",
+    label: chat ? "Abrir en Chat" : mail ? "Abrir correo" : l?.description || "Abrir origen",
+  };
+}
+
 function taskHtml(t, isSub, draggable = false) {
   const done = t.status === "completed";
+  const src = taskSource(t);
   const due0 = !done && dueInfo(t.due);
   const due = due0 && taskTimes[t.id] ? { ...due0, label: `${due0.label} · ${fmtHMs(taskTimes[t.id])}` } : due0;
   return `
@@ -3025,6 +3042,7 @@ function taskHtml(t, isSub, draggable = false) {
       <div class="task-main" title="${esc(t.notes && !done ? `${t.title}\n\n${t.notes}` : t.title || "")}">
         <span class="task-title" data-task-action="edit" tabindex="0">${esc(t.title || "")}</span>${t.notes && !done ? `<span class="task-notes"> — ${esc(t.notes)}</span>` : ""}
       </div>
+      ${src ? `<a class="task-src" href="${esc(src.url)}" target="_blank" rel="noopener" draggable="false" aria-label="${esc(src.label)}" title="${esc(src.label)}">${icon(src.iconName)}</a>` : ""}
       ${due ? `<span class="task-due ${due.cls}">${icon("calendar")}${esc(due.label)}</span>` : ""}
       <button class="task-act" data-task-action="view" aria-label="Ver en modo foco" title="Ver / modo foco">${icon("maximize")}</button>
       ${done ? "" : `<button class="task-act" data-task-action="due" aria-label="Cambiar fecha" title="Cambiar fecha">${icon("calendar")}</button>
