@@ -2411,6 +2411,7 @@ body.is-arranging .grid-stack-item:not(.ui-draggable-dragging):not(.ui-resizable
 
 /* Buscador de Enlaces en la cabecera */
 .links-card .card-head .spacer { flex: 0 1 8px; }
+.jk-card .card-head .spacer { flex: 0 1 8px; }
 .links-search { flex: 1 1 140px; min-width: 70px; max-width: 220px; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border-radius: 8px; border: 1px solid transparent; background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text-3); cursor: text; transition: border-color 0.15s, background 0.15s; }
 .links-search:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
 .links-search:focus-within { border-color: color-mix(in srgb, var(--tone) 60%, transparent); background: var(--surface); }

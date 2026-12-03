@@ -4905,6 +4905,10 @@ class JenkinsWidget extends Widget {
     return `
       <section class="card jk-card" style="--tone: var(--jenkins)">
         ${this.head({ title: "Jenkins", iconName: "server", extra: `
+          <label class="links-search jk-filter no-drag" title="Filtrar jobs (Enter abre el primero, Esc limpia)">
+            ${icon("search")}
+            <input class="links-q jk-q" type="text" placeholder="Filtrar…" autocomplete="off" spellcheck="false" />
+          </label>
           <button class="btn btn-ghost icon-only sm jk-fold" hidden></button>
           <button class="btn btn-ghost icon-only sm jk-bell" aria-pressed="false"></button>
           <button class="btn btn-ghost icon-only sm jk-pick-btn" data-popover="${id}-src" aria-haspopup="true" aria-expanded="false" title="Elegir jobs">${icon("plus")}</button>
@@ -4929,6 +4933,16 @@ class JenkinsWidget extends Widget {
 
   mount() {
     this.cfg.jobs ||= [];
+    this.term = "";
+    const q = this.q(".jk-q");
+    this.on(q, "input", () => { this.term = q.value.trim(); if (this.loaded) this.render(); });
+    this.on(q, "keydown", (e) => {
+      if (e.key === "Escape") { q.value = ""; this.term = ""; if (this.loaded) this.render(); }
+      if (e.key === "Enter") {
+        const first = this.q(".jk-body a.jk-item");
+        if (first) open(first.href, "_blank", "noopener");
+      }
+    });
     this.renderBell();
     this.on(this.q(".jk-bell"), "click", () => {
       this.cfg.notify = !this.cfg.notify;
@@ -5123,7 +5137,16 @@ class JenkinsWidget extends Widget {
     };
     // Orden: lo que pide atención arriba; después, en el orden en que los marcaste
     const order = new Map(this.cfg.jobs.map((n, k) => [n, k]));
-    const sorted = [...items].sort((a, b) => rank(a) - rank(b) || (order.get(a.name) ?? 0) - (order.get(b.name) ?? 0));
+    // Filtro de la cabecera: por nombre de job o servicio; con filtro, todo desplegado
+    const term = jiraNorm(this.term || "");
+    const shown = term ? items.filter((i) => jiraNorm(i.name).includes(term) || jiraNorm(jkService(i.name)).includes(term)) : items;
+    if (term && !shown.length) {
+      this.foldKeys = { top: [], all: [] };
+      this.renderFold();
+      this.q(".jk-body").innerHTML = emptyState("search", "Sin coincidencias", `Ningún job contiene «${this.term}».`);
+      return;
+    }
+    const sorted = [...shown].sort((a, b) => rank(a) - rank(b) || (order.get(a.name) ?? 0) - (order.get(b.name) ?? 0));
     const by = this.groupBy();
     this.foldKeys = { top: [], all: [] };
     this.renderFold();
@@ -5150,7 +5173,7 @@ class JenkinsWidget extends Widget {
     const keys = [...groups.keys()].sort((a, b) => by === "type"
       ? typeOrder.indexOf(a) - typeOrder.indexOf(b)
       : Math.min(...groups.get(a).map(rank)) - Math.min(...groups.get(b).map(rank)) || a.localeCompare(b, LOCALE));
-    const collapsed = new Set(this.cfg.collapsed || []);
+    const collapsed = new Set(term ? [] : this.cfg.collapsed || []);
     this.foldKeys = { top: keys.map((k) => `${by}:${k}`), all: [] };
     this.q(".jk-body").innerHTML = keys.map((k) => {
       const list = groups.get(k);
